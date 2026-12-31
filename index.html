@@ -82,7 +82,7 @@
 const KEY = "nye-multiview-v1";
 const DEFAULT_NAMES = ["台北", "新北", "桃園", "台中", "高雄", "彰化", "南投", "宜蘭", "台南"];
 
-let state = load();
+let state;
 let bigIndex = -1;
 let editIndex = -1;
 
@@ -115,6 +115,7 @@ function load() {
   }
   return s;
 }
+state = load(); // 必須在 DEFAULT_IDS 與 load 定義之後
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
 // 把使用者貼的網址轉成 {type, id/href}
