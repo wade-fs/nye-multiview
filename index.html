@@ -86,12 +86,20 @@ let state = load();
 let bigIndex = -1;
 let editIndex = -1;
 
+const TAIPEI_DEFAULT = { type: "yt", id: "CxXm4gmvFmE" }; // 臺北市政府 2027 跨年晚會
 function load() {
+  let s = null;
   try {
-    const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && Array.isArray(s.cells) && s.cells.length === 9) return s;
+    const t = JSON.parse(localStorage.getItem(KEY));
+    if (t && Array.isArray(t.cells) && t.cells.length === 9) s = t;
   } catch (e) {}
-  return { n: 9, cells: DEFAULT_NAMES.map(name => ({ name, src: null })) };
+  if (!s) s = { n: 9, cells: DEFAULT_NAMES.map(name => ({ name, src: null })) };
+  // 台北預設只補一次：已存過設定的手機，空著的台北格也會補上
+  if (!s.seededTaipei) {
+    if (!s.cells[0].src) s.cells[0].src = TAIPEI_DEFAULT;
+    s.seededTaipei = true;
+  }
+  return s;
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
