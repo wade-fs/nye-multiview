@@ -80,13 +80,24 @@
 <script>
 "use strict";
 const KEY = "nye-multiview-v1";
-const DEFAULT_NAMES = ["台北", "新北", "桃園", "台中", "高雄", "彰化", "南投", "宜蘭", "其他"];
+const DEFAULT_NAMES = ["台北", "新北", "桃園", "台中", "高雄", "彰化", "南投", "宜蘭", "台南"];
 
 let state = load();
 let bigIndex = -1;
 let editIndex = -1;
 
-const TAIPEI_DEFAULT = { type: "yt", id: "CxXm4gmvFmE" }; // 臺北市政府 2027 跨年晚會
+// 預設直播（YouTube 影片 ID），依格子順序；null 表示尚未找到
+const DEFAULT_IDS = [
+  "CxXm4gmvFmE", // 台北：臺北市政府 2027 跨年晚會
+  "-6fN3CMpabQ", // 新北：閃耀新北 淡江大橋跨河煙火
+  null,          // 桃園
+  "R8mwSzwsb8M", // 台中：麗寶跨年晚會（民視）
+  "QpAJGpK2OU0", // 高雄：2027 雄嗨趴（夢時代）
+  null,          // 彰化
+  null,          // 南投
+  "ZedaDD-tmMY", // 宜蘭：宜蘭市跨年晚會
+  "sKKEEsO1cRU"  // 台南：好YOUNG 跨年晚會（TVBS）
+];
 function load() {
   let s = null;
   try {
@@ -94,10 +105,13 @@ function load() {
     if (t && Array.isArray(t.cells) && t.cells.length === 9) s = t;
   } catch (e) {}
   if (!s) s = { n: 9, cells: DEFAULT_NAMES.map(name => ({ name, src: null })) };
-  // 台北預設只補一次：已存過設定的手機，空著的台北格也會補上
-  if (!s.seededTaipei) {
-    if (!s.cells[0].src) s.cells[0].src = TAIPEI_DEFAULT;
-    s.seededTaipei = true;
+  // 預設直播只補一次；已存過設定的手機，空著的格子也會補上，已設定的不動
+  if (s.seeded !== 2) {
+    s.cells.forEach((c, i) => {
+      if (!c.src && DEFAULT_IDS[i]) c.src = { type: "yt", id: DEFAULT_IDS[i] };
+    });
+    if (s.cells[8].name === "其他") s.cells[8].name = "台南";
+    s.seeded = 2;
   }
   return s;
 }
