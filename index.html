@@ -12,12 +12,9 @@
   body { padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   header { display:flex; align-items:center; gap:8px; padding:8px 10px; position:sticky; top:0; background:var(--bg); z-index:5; }
   header h1 { font-size:16px; margin:0; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .seg { display:flex; border:1px solid #2a3040; border-radius:8px; overflow:hidden; }
-  .seg button { background:transparent; color:var(--dim); border:0; padding:6px 10px; font-size:13px; }
-  .seg button.on { background:var(--acc); color:#000; font-weight:700; }
-  #grid { display:grid; gap:4px; padding:4px; grid-template-columns:repeat(var(--cols),minmax(0,1fr)); }
+  #grid { display:grid; gap:4px; padding:4px; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); }
+  @media (min-width:700px) { #grid { grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:8px; padding:8px; } }
   .cell { position:relative; aspect-ratio:16/9; background:var(--card); border-radius:6px; overflow:hidden; }
-  .cell.hidden { display:none; }
   .cell iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
   .cell .label { position:absolute; left:0; bottom:0; right:0; padding:2px 6px; font-size:11px;
                  background:linear-gradient(transparent,rgba(0,0,0,.75)); pointer-events:none; }
@@ -48,15 +45,10 @@
 <body>
 <header>
   <h1>跨年直播多視窗</h1>
-  <div class="seg" id="layout">
-    <button data-n="4">2×2</button>
-    <button data-n="6">2×3</button>
-    <button data-n="9">3×3</button>
-  </div>
 </header>
 <div id="grid"></div>
 <footer>
-  點縮圖：放大並開聲音（其餘自動靜音）。長按縮圖或在放大畫面按「編輯」：貼上 YouTube／Facebook 直播網址。<br>
+  格數依螢幕寬度自動排列。點縮圖：放大並開聲音（其餘自動靜音）。長按縮圖或在放大畫面按「編輯」：貼上 YouTube／Facebook 直播網址。<br>
   設定只存在這支手機的瀏覽器裡。
 </footer>
 
@@ -80,7 +72,7 @@
 <script>
 "use strict";
 const KEY = "nye-multiview-v1";
-const DEFAULT_NAMES = ["台北", "新北", "桃園", "台中麗寶", "高雄", "彰化", "台中水湳", "宜蘭", "台南"];
+const DEFAULT_NAMES = ["台北", "新北", "桃園", "台中麗寶", "高雄", "彰化", "台中水湳", "宜蘭", "台南", "劍湖山"];
 
 let state;
 let bigIndex = -1;
@@ -96,18 +88,20 @@ const DEFAULT_IDS = [
   "gPkW6v9b_Uk", // 彰化：田中斑馬熊讚購物節跨年晚會（東森新聞 CH51）
   "ARreFcj_WFk", // 台中水湳：2027台中最強跨年（三立新聞網）
   "ZedaDD-tmMY", // 宜蘭：宜蘭市跨年晚會
-  "sKKEEsO1cRU"  // 台南：好YOUNG 跨年晚會（TVBS）
+  "sKKEEsO1cRU", // 台南：好YOUNG 跨年晚會（TVBS）
+  "PSFGwBnU3FQ"  // 劍湖山：柯南無人機＋888秒煙火（民視新聞網）
 ];
 const BAD_IDS = ["-6fN3CMpabQ", "nnx5s6DxuoE", "jTXsnMtD4Lw", "V1p33hqPrUk"]; // 禁嵌或已被取代的舊預設
 function load() {
   let s = null;
   try {
     const t = JSON.parse(localStorage.getItem(KEY));
-    if (t && Array.isArray(t.cells) && t.cells.length === 9) s = t;
+    if (t && Array.isArray(t.cells) && t.cells.length >= 9) s = t;
   } catch (e) {}
-  if (!s) s = { n: 9, cells: DEFAULT_NAMES.map(name => ({ name, src: null })) };
+  if (!s) s = { cells: DEFAULT_NAMES.map(name => ({ name, src: null })) };
   // 預設直播只補一次；已存過設定的手機，空著的格子也會補上，已設定的不動
-  if (s.seeded !== 8) {
+  if (s.seeded !== 9) {
+    while (s.cells.length < DEFAULT_NAMES.length) s.cells.push({ name: DEFAULT_NAMES[s.cells.length], src: null });
     s.cells.forEach((c, i) => {
       // 這些影片禁止嵌入（顯示「無法播放影片」），已存過的要換掉
       if (c.src && BAD_IDS.includes(c.src.id)) c.src = null;
@@ -116,7 +110,7 @@ function load() {
     if (s.cells[8].name === "其他") s.cells[8].name = "台南";
     if (s.cells[3].name === "台中") s.cells[3].name = "台中麗寶";
     if (s.cells[6].name === "南投") s.cells[6].name = "台中水湳";
-    s.seeded = 8;
+    s.seeded = 9;
   }
   return s;
 }
@@ -168,12 +162,10 @@ function setSound(i, on) {
 const grid = document.getElementById("grid");
 
 function render() {
-  grid.style.setProperty("--cols", state.n === 9 ? 3 : 2);
-  document.querySelectorAll("#layout button").forEach(b => b.classList.toggle("on", +b.dataset.n === state.n));
   grid.textContent = "";
   state.cells.forEach((c, i) => {
     const cell = document.createElement("div");
-    cell.className = "cell" + (i >= state.n ? " hidden" : "");
+    cell.className = "cell";
 
     if (c.src) {
       const f = document.createElement("iframe");
@@ -271,11 +263,6 @@ document.getElementById("form").addEventListener("submit", ev => {
   save(); dlg.close(); render();
 });
 
-document.getElementById("layout").addEventListener("click", ev => {
-  const n = +ev.target.dataset.n;
-  if (!n) return;
-  state.n = n; save(); render();
-});
 document.addEventListener("keydown", ev => { if (ev.key === "Escape") shrink(); });
 
 // 保持螢幕不熄滅（支援才用）
