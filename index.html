@@ -80,7 +80,7 @@
 <script>
 "use strict";
 const KEY = "nye-multiview-v1";
-const DEFAULT_NAMES = ["台北", "新北", "桃園", "台中", "高雄", "彰化", "南投", "宜蘭", "台南"];
+const DEFAULT_NAMES = ["台北", "新北", "桃園", "台中麗寶", "高雄", "彰化", "台中水湳", "宜蘭", "台南"];
 
 let state;
 let bigIndex = -1;
@@ -94,7 +94,7 @@ const DEFAULT_IDS = [
   "R8mwSzwsb8M", // 台中：麗寶跨年晚會（民視）
   "QpAJGpK2OU0", // 高雄：2027 雄嗨趴（夢時代）
   "gPkW6v9b_Uk", // 彰化：田中斑馬熊讚購物節跨年晚會（東森新聞 CH51）
-  null,          // 南投
+  "ARreFcj_WFk", // 台中水湳：2027台中最強跨年（三立新聞網）
   "ZedaDD-tmMY", // 宜蘭：宜蘭市跨年晚會
   "sKKEEsO1cRU"  // 台南：好YOUNG 跨年晚會（TVBS）
 ];
@@ -107,14 +107,16 @@ function load() {
   } catch (e) {}
   if (!s) s = { n: 9, cells: DEFAULT_NAMES.map(name => ({ name, src: null })) };
   // 預設直播只補一次；已存過設定的手機，空著的格子也會補上，已設定的不動
-  if (s.seeded !== 7) {
+  if (s.seeded !== 8) {
     s.cells.forEach((c, i) => {
       // 這些影片禁止嵌入（顯示「無法播放影片」），已存過的要換掉
       if (c.src && BAD_IDS.includes(c.src.id)) c.src = null;
       if (!c.src && DEFAULT_IDS[i]) c.src = { type: "yt", id: DEFAULT_IDS[i] };
     });
     if (s.cells[8].name === "其他") s.cells[8].name = "台南";
-    s.seeded = 7;
+    if (s.cells[3].name === "台中") s.cells[3].name = "台中麗寶";
+    if (s.cells[6].name === "南投") s.cells[6].name = "台中水湳";
+    s.seeded = 8;
   }
   return s;
 }
