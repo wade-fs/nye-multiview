@@ -89,7 +89,7 @@ let editIndex = -1;
 // 預設直播（YouTube 影片 ID），依格子順序；null 表示尚未找到
 const DEFAULT_IDS = [
   "CxXm4gmvFmE", // 台北：臺北市政府 2027 跨年晚會
-  "V1p33hqPrUk", // 新北：東森新聞 51 頻道 24 小時直播
+  "FmJwDmItu2Y", // 新北：閃耀新北1314跨河煙火（三立新聞網，20:27 施放）
   "baDV1O5EBP0", // 桃園：中視新聞 24 小時直播（桃園晚會由中視新聞轉播，無專屬影片）
   "R8mwSzwsb8M", // 台中：麗寶跨年晚會（民視）
   "QpAJGpK2OU0", // 高雄：2027 雄嗨趴（夢時代）
@@ -98,7 +98,7 @@ const DEFAULT_IDS = [
   "ZedaDD-tmMY", // 宜蘭：宜蘭市跨年晚會
   "sKKEEsO1cRU"  // 台南：好YOUNG 跨年晚會（TVBS）
 ];
-const BAD_IDS = ["-6fN3CMpabQ", "nnx5s6DxuoE", "jTXsnMtD4Lw"]; // 禁嵌或已被取代的舊預設
+const BAD_IDS = ["-6fN3CMpabQ", "nnx5s6DxuoE", "jTXsnMtD4Lw", "V1p33hqPrUk"]; // 禁嵌或已被取代的舊預設
 function load() {
   let s = null;
   try {
@@ -107,14 +107,14 @@ function load() {
   } catch (e) {}
   if (!s) s = { n: 9, cells: DEFAULT_NAMES.map(name => ({ name, src: null })) };
   // 預設直播只補一次；已存過設定的手機，空著的格子也會補上，已設定的不動
-  if (s.seeded !== 6) {
+  if (s.seeded !== 7) {
     s.cells.forEach((c, i) => {
       // 這些影片禁止嵌入（顯示「無法播放影片」），已存過的要換掉
       if (c.src && BAD_IDS.includes(c.src.id)) c.src = null;
       if (!c.src && DEFAULT_IDS[i]) c.src = { type: "yt", id: DEFAULT_IDS[i] };
     });
     if (s.cells[8].name === "其他") s.cells[8].name = "台南";
-    s.seeded = 6;
+    s.seeded = 7;
   }
   return s;
 }
