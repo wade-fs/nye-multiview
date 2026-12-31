@@ -72,7 +72,7 @@
 <script>
 "use strict";
 const KEY = "nye-multiview-v1";
-const DEFAULT_NAMES = ["台北", "新北", "桃園", "台中麗寶", "高雄", "彰化", "台中水湳", "宜蘭", "台南", "劍湖山"];
+const DEFAULT_NAMES = ["台北", "新北", "桃園", "台中麗寶", "高雄", "彰化", "台中水湳", "宜蘭", "台南", "劍湖山", "新竹"];
 
 let state;
 let bigIndex = -1;
@@ -89,7 +89,8 @@ const DEFAULT_IDS = [
   "ARreFcj_WFk", // 台中水湳：2027台中最強跨年（三立新聞網）
   "ZedaDD-tmMY", // 宜蘭：宜蘭市跨年晚會
   "sKKEEsO1cRU", // 台南：好YOUNG 跨年晚會（TVBS）
-  "PSFGwBnU3FQ"  // 劍湖山：柯南無人機＋888秒煙火（民視新聞網）
+  "PSFGwBnU3FQ", // 劍湖山：柯南無人機＋888秒煙火（民視新聞網）
+  "0ha4RoP9cfY"  // 新竹：大新竹跨年晚會（新竹縣政府，19:00）
 ];
 const BAD_IDS = ["-6fN3CMpabQ", "nnx5s6DxuoE", "jTXsnMtD4Lw", "V1p33hqPrUk"]; // 禁嵌或已被取代的舊預設
 function load() {
@@ -100,7 +101,7 @@ function load() {
   } catch (e) {}
   if (!s) s = { cells: DEFAULT_NAMES.map(name => ({ name, src: null })) };
   // 預設直播只補一次；已存過設定的手機，空著的格子也會補上，已設定的不動
-  if (s.seeded !== 9) {
+  if (s.seeded !== 10) {
     while (s.cells.length < DEFAULT_NAMES.length) s.cells.push({ name: DEFAULT_NAMES[s.cells.length], src: null });
     s.cells.forEach((c, i) => {
       // 這些影片禁止嵌入（顯示「無法播放影片」），已存過的要換掉
@@ -110,7 +111,7 @@ function load() {
     if (s.cells[8].name === "其他") s.cells[8].name = "台南";
     if (s.cells[3].name === "台中") s.cells[3].name = "台中麗寶";
     if (s.cells[6].name === "南投") s.cells[6].name = "台中水湳";
-    s.seeded = 9;
+    s.seeded = 10;
   }
   return s;
 }
